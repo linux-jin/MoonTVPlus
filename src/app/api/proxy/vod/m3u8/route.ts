@@ -105,19 +105,10 @@ export async function GET(request: Request) {
 
 function rewriteM3U8Content(content: string, baseUrl: string, req: Request, source: string) {
   // 从 referer 头提取协议信息
-  const referer = req.headers.get('referer');
-  let protocol = 'http';
-  if (referer) {
-    try {
-      const refererUrl = new URL(referer);
-      protocol = refererUrl.protocol.replace(':', '');
-    } catch (error) {
-      // ignore
-    }
-  }
-
-  const host = req.headers.get('host');
-  const proxyBase = `${protocol}://${host}/api/proxy/vod`;
+  const siteBase = process.env.SITE_BASE?.trim().replace(/\/+$/, '');
+  const requestOrigin = new URL(req.url).origin;
+  
+  const proxyBase = `${siteBase || requestOrigin}/api/proxy/vod`;
 
   const lines = content.split('\n');
   const rewrittenLines: string[] = [];
